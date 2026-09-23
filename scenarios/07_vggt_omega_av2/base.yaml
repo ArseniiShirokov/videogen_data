@@ -1,0 +1,38 @@
+# VGGT-Omega AV2 static render: download scene -> sliding-window render with all dynamic objects removed -> upload.
+
+rclone_config: "~/.config/rclone/rclone.conf"
+remote: "s3-cloud"
+
+download:
+  remote: "s3-cloud"
+  src_path: "avteam-datasets/self-driving/argoverse2/sensor"
+  split: null
+  scene: null
+  flags:
+    - "--progress"
+    - "--transfers=32"
+
+render:
+  vggt_omega_dir: "vggt-omega"
+  render_script: "scripts/run_av2_datagen_render.sh"
+  pipeline_config: "configs/render_pipeline_datagen.yaml"
+  output_subdir: "outputs/render_test"
+  checkpoint: "vggt-omega/weights/vggt_omega_1b_512.pt"  # relative to repo root
+  gpu: "0"
+  sliding_window: true
+  skip_mask_precompute: false
+  image_resolution: 512
+  target_fps: 10.0
+  merge_frames: 8
+  device: cuda
+
+save_pairs: {}
+
+cleanup:
+  remote: "s3-av"
+  dest_path: "our-datasets/videogen_data/07_vggt_omega_av2"
+  delete_after_upload: true
+  delete_job_config: false
+  flags:
+    - "--progress"
+    - "--transfers=32"

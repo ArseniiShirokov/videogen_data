@@ -1,3 +1,6 @@
 [submodule "cycle_reconstruction"]
 	path = cycle_reconstruction
 	url = git@github.com:ArseniiShirokov/cycle_reconstruction.git
+[submodule "vggt-omega"]
+	path = vggt-omega
+	url = git@github.com:ArseniiShirokov/vggt-omega.git
