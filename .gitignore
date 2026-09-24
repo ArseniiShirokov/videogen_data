@@ -10,3 +10,4 @@ scenarios/01_spatad_cycle/configs/
 scenarios/02_neurad_cycle/configs/
 scenarios/03_spatad_cycle_multickpt/configs/
 scenarios/07_vggt_omega_av2/configs/
+scenarios/08_vggt_omega_av2_multicam/configs/

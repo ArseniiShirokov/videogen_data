@@ -1,0 +1,47 @@
+# VGGT-Omega AV2 multi-camera static render: download scene -> sliding-window render where the
+# front-left / front-center / front-right frames are fused into one static cloud and rendered into
+# each camera -> upload.
+
+rclone_config: "~/.config/rclone/rclone.conf"
+remote: "s3-cloud"
+
+download:
+  remote: "s3-cloud"
+  src_path: "avteam-datasets/self-driving/argoverse2/sensor"
+  split: null
+  scene: null
+  only_render_cameras: true   # skip camera folders not in render.pipeline_overrides.cameras
+  flags:
+    - "--progress"
+    - "--transfers=32"
+
+render:
+  vggt_omega_dir: "vggt-omega"
+  render_script: "scripts/run_av2_multicam_datagen_render.sh"
+  pipeline_config: "configs/render_pipeline_datagen_multicam.yaml"
+  output_subdir: "outputs/render_test"
+  checkpoint: "vggt-omega/weights/vggt_omega_1b_512.pt"  # relative to repo root
+  gpu: "0"
+  # Merged on top of pipeline_config (keys of vggt_omega.av2.multicam_render_pipeline.MulticamRenderConfig).
+  pipeline_overrides:
+    cameras: [ring_front_left, ring_front_center, ring_front_right]
+    reference_camera: ring_front_center
+    crop_bottom:
+      ring_front_center: 205
+    joint_inference: true
+    merge_frames: 8
+    target_fps: 10.0
+    image_resolution: 512
+    device: cuda
+    skip_mask_precompute: false
+
+save_pairs: {}
+
+cleanup:
+  remote: "s3-av"
+  dest_path: "our-datasets/videogen_data/08_vggt_omega_av2_multicam"
+  delete_after_upload: true
+  delete_job_config: false
+  flags:
+    - "--progress"
+    - "--transfers=32"
